@@ -40,16 +40,25 @@ history entry.
 | `keytest`, press ordinary keys, then Esc | Displays make/break scan codes and exits on non-extended Esc make code `01h`. |
 
 ## Person C utility tests
-
-The utility names are registered, but the current files remain stubs:
-
-| Command | Current result |
+| Command | Expected result |
 |---|---|
-| `calc 12 + 5` | `Not implemented yet.` |
-| `date` | `Not implemented yet.` |
-| `mem` | `Not implemented yet.` |
-| `memdump` | `Not implemented yet.` |
-| `conv 255` | `Not implemented yet.` |
+| `calc 12 + 5` | `17` |
+| `calc 12-5` | `7` |
+| `calc 12 * 5` | `60` |
+| `calc 12 / 5` | `2 (rem 2)` |
+| `calc 12 / 0` | Division-by-zero error |
+| `calc 65535 + 1` | Unsigned 16-bit overflow |
+| `calc 5 - 10` | Unsigned underflow |
+| `conv 255` | DEC 255, HEX 00FF, 16-bit binary |
+| `conv 0xFF` | Same result |
+| `conv 0XFFFF` | DEC 65535, HEX FFFF, binary |
+| `conv 65536` | Invalid/overflow |
+| `date` | Plausible `YYYY-MM-DD HH:MM:SS` RTC value |
+| `mem` | Conventional memory size in KB |
+| `memdump 7C00` | 64 bytes beginning at 7C00 |
+| `memdump 0x7DC0` | 64 bytes beginning at 7DC0 |
+| `memdump FFC0` | 64-byte range ending at FFFF |
+| `memdump FFC1` | Rejected to prevent 16-bit offset wrap |
 
 ## Cross-integration sequence
 
@@ -70,3 +79,24 @@ The utility names are registered, but the current files remain stubs:
 - Echo and string helper routines preserve argument case and internal spacing.
 - The test sheet distinguishes implemented shell behavior from planned utility
   behavior and does not report Person C stubs as passing implementations.
+
+## Observed utility integration results
+
+The following were executed in QEMU curses after the final integration build:
+
+- `calc 12 + 5` → `17`
+- `calc 12-5` → `7`
+- `calc 12 * 5` → `60`
+- `calc 12 / 5` → `2 (rem 2)`
+- Division by zero, 65535 overflow, and 5 minus 10 underflow produced the
+  expected error messages.
+- `conv 255`, `conv 0xFF`, and `conv 0XFFFF` produced decimal, 16-bit
+  hexadecimal, and 16-bit binary output.
+- `conv 65536` was rejected.
+- `date` produced a plausible RTC value.
+- `mem` reported 639 KB conventional memory.
+- `memdump 7C00` showed the boot sector and ended with `55 AA` in the dump near
+  `7DF0`.
+- `memdump FFC0` completed across `FFC0..FFF0`; `memdump FFC1` was rejected.
+- `uptime`, `vidtest`, `keytest`, `help`, `echo`, and uppercase `HELP` remained
+  functional after utility commands.
