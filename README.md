@@ -9,7 +9,27 @@
     make run        # boot it in QEMU (window)
     make run-curses # boot it in QEMU inside the terminal (if no window appears)
     make debug      # start QEMU paused, then in a 2nd terminal:  make gdb
+    make gdb        # connect GDB to QEMU on localhost:1234
     make clean
+
+## Implemented commands
+Person A:
+
+    uptime          # elapsed timer ticks converted to seconds
+    vidtest         # direct character/attribute writes to B8000h video memory
+    keytest         # direct keyboard-controller scan-code capture; press Esc to exit
+
+Person B shell built-ins:
+
+    help
+    clear
+    reboot
+
+Person C utility names are registered by the starter project. Their implementations
+and shared number-conversion routines are separate Person C work.
+
+See docs/hardware.md for the real-mode, interrupt, video-memory and keyboard
+controller implementation details.
 
 ## Who owns what
 | Person | Folders |

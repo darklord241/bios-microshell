@@ -25,8 +25,9 @@ main_loop:
     jmp main_loop
 
 %include "shell/io.asm"          ; B: print_char, print_str, print_nl, cls, read_line
+%include "shell/strings.asm"     ; B: strlen, strcmp, strcmp_nocase, to_lower
 %include "shell/dispatch.asm"    ; B: finds the command in cmd_table and calls it
-%include "shell/builtins.asm"    ; B: help, clear, reboot
+%include "shell/builtins.asm"    ; B: help, clear, reboot, echo
 %include "utils/utils.asm"       ; C: calc, date, mem, memdump, conv + number helpers
 %include "hw/hw.asm"             ; A: uptime, vidtest, keytest (hardware-level demos)
 
@@ -38,6 +39,8 @@ cmd_table:
     dw cmd_clear
     db "reboot", 0
     dw cmd_reboot
+    db "echo", 0
+    dw cmd_echo
 %include "utils/commands.inc"    ; C's entries
 %include "hw/commands.inc"       ; A's entries
     db 0

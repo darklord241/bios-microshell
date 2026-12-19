@@ -18,13 +18,13 @@ build/os.img: build/boot.bin build/shell.bin
 	truncate -s 1440K $@        # pad to a 1.44 MB floppy so the BIOS sees a normal geometry
 
 run: build/os.img
-	$(QEMU) -fda build/os.img
+	$(QEMU) -drive file=build/os.img,format=raw,if=floppy
 
 run-curses: build/os.img        # text-only window, works without a GUI
-	$(QEMU) -fda build/os.img -display curses
+	$(QEMU) -drive file=build/os.img,format=raw,if=floppy -display curses
 
 debug: build/os.img             # starts paused, waits for GDB on port 1234
-	$(QEMU) -fda build/os.img -s -S
+	$(QEMU) -drive file=build/os.img,format=raw,if=floppy -s -S
 
 gdb:
 	gdb -ex "set architecture i8086" -ex "target remote localhost:1234" -ex "break *0x7c00" -ex "continue"

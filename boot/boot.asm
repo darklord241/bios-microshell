@@ -20,7 +20,7 @@ start:
     mov [boot_drive], dl    ; BIOS passes the boot drive number in DL | boot drive no. is the particular storage device
 
 	; this msg boot and all r labels given in the bottom
-	move si, msg_boot
+	mov si, msg_boot
 	call print ; this is function declared below 
 
     mov si, msg_drive ; again label | defn given at end 
